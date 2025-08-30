@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>My Finance App</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@600&family=Roboto:wght@400;500&display=swap" rel="stylesheet">
+    <style>
+        * { margin:0; padding:0; box-sizing:border-box; }
+
+        body {
+            background: linear-gradient(135deg,#6A11CB,#2575FC);
+            color:white;
+            min-height:100vh;
+            font-family: 'Roboto', sans-serif;
+        }
+
+        /* Pantalla principal */
+        #homeScreen {
+            display:flex; flex-direction:column; justify-content:center; align-items:center;
+            height:100vh; text-align:center;
+        }
+        #homeScreen h1 {
+            font-family: 'Montserrat', sans-serif;
+            font-size:3em; margin-bottom:50px;
+            text-shadow:2px 2px 5px rgba(0,0,0,0.3);
+        }
+        .home-button {
+            width:250px; padding:20px; margin:15px;
+            font-size:1.5em; border:none; border-radius:15px;
+            cursor:pointer; transition: transform 0.2s, box-shadow 0.2s;
+        }
+        .home-button:hover { transform:scale(1.1); box-shadow:0 5px 15px rgba(0,0,0,0.3); }
+        #dashboard-btn { background:#FFD700; color:#333; }
+        #alerts-btn { background:#FF6B6B; color:white; }
+
+        /* Secciones internas */
+        .section {
+            display:none;
+            min-height:100vh;
+            background: linear-gradient(135deg,#6A11CB,#2575FC);
+            display:flex;
+            flex-direction:column;
+            justify-content:center;
+            align-items:center;
+            text-align:center;
+            padding:20px;
+        }
+
+        .section-content {
+            background: rgba(255,255,255,0.1);
+            padding:20px 30px;
+            border-radius:15px;
+            width:90%;
+            max-width:600px;
+        }
+
+        .back-btn {
+            margin:40px 0 20px 0; 
+            padding:10px 20px;
+            background:#36A2EB; 
+            color:white; 
+            border:none; 
+            border-radius:8px; 
+            cursor:pointer;
+        }
+        .back-btn:hover { background:#2b82c9; }
+
+        /* Mejor tipografía y espaciado Dashboard */
+        #dashboardSection h2 {
+            font-family: 'Montserrat', sans-serif; 
+            font-size: 2.5em; margin-bottom: 30px; letter-spacing: 1px;
+        }
+        #dashboardSection h3 {
+            font-family: 'Montserrat', sans-serif; 
+            font-size: 1.6em; margin-top: 25px; margin-bottom: 15px; letter-spacing: 0.5px;
+        }
+        #dashboardSection p {
+            font-family: 'Roboto', sans-serif; font-size: 1.15em; margin: 10px 0; line-height: 1.7;
+        }
+        #dashboardSection ul li {
+            font-family: 'Roboto', sans-serif; font-size: 1em; margin: 8px 0; padding: 6px 0;
+            border-bottom: 1px solid rgba(255,255,255,0.2); border-radius: 5px;
+        }
+        #dashboardSection form input,
+        #dashboardSection form select,
+        #dashboardSection form button {
+            padding: 12px; font-size: 1.1em; border-radius: 10px; margin: 8px 0;
+            font-family: 'Roboto', sans-serif;
+        }
+        #dashboardSection form button {
+            background:#FFD700; color:#333; font-weight:bold; cursor:pointer;
+        }
+        #dashboardSection form button:hover { background:#e6c200; }
+    </style>
+</head>
+<body>
+
+<!-- Pantalla de inicio -->
+<div id="homeScreen">
+    <h1>My Finance App</h1>
+    <button class="home-button" id="dashboard-btn">Finance Dashboard</button>
+    <button class="home-button" id="alerts-btn">Alerts & Reminders</button>
+</div>
+
+<!-- Finance Dashboard -->
+<div id="dashboardSection" class="section">
+    <div class="section-content">
+        <h2>Finance Dashboard</h2>
+        <form id="transactionForm">
+            <label>Type:</label>
+            <select name="tipo" id="tipo">
+                <option value="ingreso">Income</option>
+                <option value="gasto">Expense</option>
+            </select><br><br>
+
+            <label>Description:</label>
+            <input type="text" id="descripcion" required><br><br>
+
+            <label>Amount:</label>
+            <input type="number" step="0.01" id="monto" required><br><br>
+
+            <label>Category:</label>
+            <select id="categoria">
+                {% for c in categorias %}
+                <option value="{{ c }}">{{ c }}</option>
+                {% endfor %}
+            </select><br><br>
+
+            <button type="submit">Add</button>
+        </form>
+
+        <h3>Summary</h3>
+        <p>Total Income: {{ ingresos }}</p>
+        <p>Total Expenses: {{ gastos }}</p>
+        <p><strong>Balance: {{ balance }}</strong></p>
+
+        <h3>Transaction History</h3>
+        <ul>
+            {% for t in transacciones %}
+            <li>[{{ t.fecha }}] {{ t.tipo }} - {{ t.categoria }} - {{ t.descripcion }}: {{ t.monto }}</li>
+            {% endfor %}
+        </ul>
+
+        <!-- Botón Back al final -->
+        <button class="back-btn" onclick="goHome()">Back to Home</button>
+    </div>
+</div>
+
+<!-- Alerts & Reminders -->
+<div id="alertsSection" class="section">
+    <div class="section-content">
+        <h2>Alerts & Reminders</h2>
+        <p>Coming soon! You can add alerts for bills, payments or reminders here.</p>
+
+        <!-- Botón Back al final -->
+        <button class="back-btn" onclick="goHome()">Back to Home</button>
+    </div>
+</div>
+
+<script>
+const dashboardBtn = document.getElementById('dashboard-btn');
+const alertsBtn = document.getElementById('alerts-btn');
+const homeScreen = document.getElementById('homeScreen');
+const dashboardSection = document.getElementById('dashboardSection');
+const alertsSection = document.getElementById('alertsSection');
+
+dashboardBtn.addEventListener('click', ()=>{
+    homeScreen.style.display='none';
+    dashboardSection.style.display='flex';
+});
+
+alertsBtn.addEventListener('click', ()=>{
+    homeScreen.style.display='none';
+    alertsSection.style.display='flex';
+});
+
+function goHome(){
+    dashboardSection.style.display='none';
+    alertsSection.style.display='none';
+    homeScreen.style.display='flex';
+}
+
+// AJAX para agregar transacciones sin recargar
+const form = document.getElementById("transactionForm");
+
+form.addEventListener("submit", function(e){
+    e.preventDefault();
+
+    const data = new URLSearchParams();
+    data.append("tipo", document.getElementById("tipo").value);
+    data.append("descripcion", document.getElementById("descripcion").value);
+    data.append("monto", document.getElementById("monto").value);
+    data.append("categoria", document.getElementById("categoria").value);
+
+    fetch("/agregar", {
+        method:"POST",
+        body: data
+    })
+    .then(response => response.text())
+    .then(() => {
+        document.getElementById("descripcion").value = "";
+        document.getElementById("monto").value = "";
+        location.reload();
+    })
+    .catch(err => console.error(err));
+});
+</script>
+
+</body>
+</html>
+
+
